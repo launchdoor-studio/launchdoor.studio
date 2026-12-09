@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Mail, MessageSquare, ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { ContactForm } from "@/components/sections/contact-form";
 import { siteConfig } from "@/lib/site";
+import { currencyForCountry } from "@/data/budgets";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -11,7 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Vercel sets this from the visitor's IP; it is absent in local dev.
+  const country = (await headers()).get("x-vercel-ip-country");
+  const currency = currencyForCountry(country);
   return (
     <>
       <section className="pt-12 sm:pt-16 md:pt-28 pb-12 md:pb-20">
@@ -62,7 +67,7 @@ export default function ContactPage() {
             </div>
 
             <div className="md:col-span-7">
-              <ContactForm />
+              <ContactForm defaultCurrency={currency} />
             </div>
           </div>
         </Container>
@@ -95,7 +100,9 @@ function ContactRow({
           <span className="text-[11.5px] uppercase tracking-[0.14em] text-ink-subtle">
             {label}
           </span>
-          <span className="text-[13.5px] sm:text-[14px] text-ink truncate">{value}</span>
+          <span className="text-[13.5px] sm:text-[14px] text-ink truncate">
+            {value}
+          </span>
         </div>
       </div>
       <ArrowUpRight

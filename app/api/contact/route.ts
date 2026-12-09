@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { allBudgets } from "@/data/budgets";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,14 +9,7 @@ const CONTACT_TO = process.env.CONTACT_TO_EMAIL ?? "hello@launchdoor.studio";
 const CONTACT_FROM =
   process.env.CONTACT_FROM_EMAIL ?? "Launchdoor <onboarding@resend.dev>";
 
-const ALLOWED_BUDGETS = new Set([
-  "< $10k",
-  "$10k — $25k",
-  "$25k — $50k",
-  "$50k — $100k",
-  "$100k+",
-  "Not sure yet",
-]);
+const ALLOWED_BUDGETS = allBudgets;
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX = 5;

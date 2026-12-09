@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Send, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { budgetRanges, NOT_SURE, type Currency } from "@/data/budgets";
 
 type FormState = {
   name: string;
@@ -20,17 +21,14 @@ const initial: FormState = {
   message: "",
 };
 
-const budgets = [
-  "< $10k",
-  "$10k — $25k",
-  "$25k — $50k",
-  "$50k — $100k",
-  "$100k+",
-  "Not sure yet",
-];
 
-export function ContactForm() {
+export function ContactForm({
+  defaultCurrency = "USD",
+}: {
+  defaultCurrency?: Currency;
+}) {
   const [form, setForm] = useState<FormState>(initial);
+  const [currency, setCurrency] = useState<Currency>(defaultCurrency);
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
@@ -168,23 +166,56 @@ export function ContactForm() {
             />
           }
         />
-        <Field
-          label="Budget"
-          input={
-            <select
-              value={form.budget}
-              onChange={(e) => update("budget", e.target.value)}
-              className={cn(inputClass(), "pr-8 appearance-none bg-transparent")}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <label
+              htmlFor="contact-budget"
+              className="text-[12.5px] text-ink-muted font-medium"
             >
-              <option value="">Select a range</option>
-              {budgets.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
+              Budget
+            </label>
+            <div
+              role="group"
+              aria-label="Currency"
+              className="flex rounded-full bg-surface-sunken p-0.5 text-[11.5px] font-medium"
+            >
+              {(["USD", "INR"] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={currency === c}
+                  onClick={() => {
+                    if (c === currency) return;
+                    setCurrency(c);
+                    // A range in the other currency no longer applies.
+                    if (form.budget !== NOT_SURE) update("budget", "");
+                  }}
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 transition-colors",
+                    currency === c
+                      ? "bg-surface-raised text-ink shadow-sm ring-1 ring-black/5"
+                      : "text-ink-subtle hover:text-ink",
+                  )}
+                >
+                  {c}
+                </button>
               ))}
-            </select>
-          }
-        />
+            </div>
+          </div>
+          <select
+            id="contact-budget"
+            value={form.budget}
+            onChange={(e) => update("budget", e.target.value)}
+            className={cn(inputClass(), "pr-8 appearance-none bg-transparent")}
+          >
+            <option value="">Select a range</option>
+            {[...budgetRanges[currency], NOT_SURE].map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <div className="mt-4">
