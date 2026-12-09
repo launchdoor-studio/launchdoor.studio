@@ -47,9 +47,24 @@ export const primaryNav: NavGroup[] = [
     href: "/work",
     items: [
       {
-        label: "Studio Products",
-        href: "/work",
-        description: "Tools built inside the studio.",
+        label: "Tumble",
+        href: "/work/tumble",
+        description: "A private film camera.",
+      },
+      {
+        label: "Splashy",
+        href: "/work/splashy",
+        description: "A whiteboard for Mac and iPad.",
+      },
+      {
+        label: "Cambium",
+        href: "/work/cambium",
+        description: "Plant ID and care.",
+      },
+      {
+        label: "Botttle",
+        href: "/work/botttle",
+        description: "A terminal workspace for agents.",
       },
       {
         label: "Cairnly",
@@ -57,29 +72,14 @@ export const primaryNav: NavGroup[] = [
         description: "Self-hosted relationship CRM.",
       },
       {
-        label: "Botttle",
-        href: "/work/botttle",
-        description: "A client portal you actually own.",
-      },
-      {
-        label: "Queriously",
-        href: "/work/queriously",
-        description: "Research copilot for technical PDFs.",
-      },
-      {
-        label: "OpenConduit",
-        href: "/work/openconduit",
-        description: "Self-hosted WhatsApp CRM.",
-      },
-      {
-        label: "Foliomint",
-        href: "/work/foliomint",
-        description: "Resume-to-portfolio builder in progress.",
-      },
-      {
         label: "Rezumate",
         href: "/work/rezumate",
-        description: "Private resume optimizer in progress.",
+        description: "Private resume optimizer.",
+      },
+      {
+        label: "All products",
+        href: "/work",
+        description: "Everything made at Launchdoor.",
       },
     ],
   },
@@ -100,12 +100,12 @@ export const footerNav = {
     { label: "Dedicated Build Partner", href: "/services/dedicated-build-partner" },
   ],
   Products: [
-    { label: "Studio Products", href: "/work" },
-    { label: "Cairnly", href: "/work/cairnly" },
+    { label: "Tumble", href: "/work/tumble" },
+    { label: "Splashy", href: "/work/splashy" },
+    { label: "Cambium", href: "/work/cambium" },
     { label: "Botttle", href: "/work/botttle" },
-    { label: "Queriously", href: "/work/queriously" },
-    { label: "OpenConduit", href: "/work/openconduit" },
-    { label: "Foliomint", href: "/work/foliomint" },
+    { label: "Cairnly", href: "/work/cairnly" },
     { label: "Rezumate", href: "/work/rezumate" },
+    { label: "All products", href: "/work" },
   ],
 } as const;

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/data/products";
+import { featuredProducts } from "@/data/products";
 import { services } from "@/data/services";
 import { siteConfig } from "@/lib/site";
 
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  const productRoutes = products.map((p) => ({
+  const productRoutes = featuredProducts.map((p) => ({
     url: `${base}/work/${p.slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { whyLaunchdoor, audience, techCapability } from "@/data/capabilities";
 import { ContactCTA } from "@/components/sections/contact-cta";
+import { products } from "@/data/products";
 
 export const metadata: Metadata = {
   title: "About",
@@ -42,16 +43,20 @@ export default function AboutPage() {
       <section className="py-10 md:py-20">
         <Container>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Stat label="Studio products" value="6" caption="active and in progress" />
+            <Stat
+              label="Studio products"
+              value={String(products.length)}
+              caption="shipped and in progress"
+            />
             <Stat
               label="Focus"
               value="Product-first"
               caption="engineering with real craft"
             />
             <Stat
-              label="Preference"
-              value="Self-hosted"
-              caption="and open-source where it matters"
+              label="Platforms"
+              value="Native-first"
+              caption="iOS, Android, macOS, and the web"
             />
           </div>
         </Container>

@@ -20,8 +20,8 @@ export default function HomePage() {
       <Hero />
       <ServicesGrid />
       <FeaturedWork />
-      <WhyLaunchdoor />
       <Process />
+      <WhyLaunchdoor />
       <Audience />
       <ContactCTA />
     </>

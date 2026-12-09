@@ -1,362 +1,582 @@
+export type Shot = {
+  src: string;
+  alt: string;
+  /** Intrinsic size, used for layout and next/image. */
+  width: number;
+  height: number;
+};
+
+/**
+ * How a product is pictured on tiles and detail pages.
+ * - phones: portrait App Store screenshots, fanned out
+ * - window: a landscape app screenshot bleeding off the tile edge
+ * - mockup: the product's coded mockup (components/product-ui) in a window
+ * - cover: an image that fills the tile, optionally with a phone on top
+ * - art: an illustration or icon centered on the tint
+ * - wordmark: a typographic placeholder, for products not yet launched
+ */
+export type ProductVisual =
+  | { kind: "phones"; shots: Shot[] }
+  | {
+      kind: "window";
+      shot: Shot;
+      dark?: boolean;
+      /** A macOS window capture with its own corners and shadow: don't clip it. */
+      native?: boolean;
+    }
+  | { kind: "mockup" }
+  | { kind: "cover"; shot: Shot; overlay?: Shot }
+  | { kind: "art"; shot: Shot }
+  | { kind: "wordmark" };
+
 export type Product = {
   slug: string;
   name: string;
-  category: string;
+  /** One short line. Visuals do the rest. */
   tagline: string;
-  short: string;
+  platforms: string[];
   link: string;
-  status: string;
-  overview: string;
-  features: { title: string; description: string }[];
-  stack: { label: string; items: string[] }[];
-  caseStudy: {
-    challenge: string;
-    solution: string;
-    impact: string;
-  };
-  accent: "blue" | "emerald" | "violet" | "amber" | "slate";
+  status?: "Coming soon" | "Beta";
   logo: string;
+  /** The logo is a mark, not a full-bleed app icon: pad it inside its tile. */
+  logoPadded?: boolean;
+  /** Tile background. */
+  tint: string;
+  /** Whether text on the tint should be light. */
+  onDark?: boolean;
+  visual: ProductVisual;
+  /** Present only for the lead products, which get a /work/[slug] page. */
+  detail?: {
+    overview: string;
+    features: { title: string; description: string }[];
+    stack: { label: string; items: string[] }[];
+    gallery: Shot[];
+  };
 };
+
+const phone = (src: string, alt: string): Shot => ({
+  src,
+  alt,
+  width: 720,
+  height: src.includes("/tumble/") ? 1565 : 1558,
+});
 
 export const products: Product[] = [
   {
+    slug: "tumble",
+    name: "Tumble",
+    tagline: "A private film camera and Studio.",
+    platforms: ["iOS", "Android"],
+    link: "https://gettumbleapp.com",
+    logo: "/product-logos/tumble.webp",
+    tint: "#ece3d6",
+    visual: {
+      kind: "phones",
+      shots: [
+        phone(
+          "/products/tumble/02-twenty-one-looks.webp",
+          "Tumble's 21 film looks",
+        ),
+        phone(
+          "/products/tumble/01-shoot-real-film.webp",
+          "Shooting with a film look in Tumble",
+        ),
+        phone(
+          "/products/tumble/03-fine-tune.webp",
+          "Fine-tuning a photo in Tumble Studio",
+        ),
+      ],
+    },
+    detail: {
+      overview:
+        "Capture something new or import a favorite, preview one of 21 film looks live, then crop, rotate, and frame it as a postcard. Photos stay on the device. No feed, no cloud, no watermark.",
+      features: [
+        {
+          title: "21 film looks",
+          description: "Live film preview with adjustable intensity.",
+        },
+        {
+          title: "Studio",
+          description: "Crop, rotate, and four postcard frames.",
+        },
+        {
+          title: "The Drawer",
+          description: "Every saved photo, ready to share or reopen.",
+        },
+        {
+          title: "Private by default",
+          description: "No account needed. Pixels never leave the phone.",
+        },
+      ],
+      stack: [
+        { label: "iOS", items: ["SwiftUI", "XcodeGen"] },
+        { label: "Android", items: ["Kotlin", "Jetpack Compose"] },
+        { label: "Shared", items: ["Versioned film manifest", "RevenueCat"] },
+      ],
+      gallery: [
+        phone(
+          "/products/tumble/01-shoot-real-film.webp",
+          "Shooting with a film look in Tumble",
+        ),
+        phone(
+          "/products/tumble/02-twenty-one-looks.webp",
+          "Tumble's 21 film looks",
+        ),
+        phone(
+          "/products/tumble/03-fine-tune.webp",
+          "Fine-tuning a photo in Tumble Studio",
+        ),
+      ],
+    },
+  },
+  {
+    slug: "splashy",
+    name: "Splashy",
+    tagline: "Sketch it. Diagram it.",
+    platforms: ["macOS", "iPadOS"],
+    link: "https://trysplashy.app",
+    logo: "/product-logos/splashy.webp",
+    tint: "#f1eaf4",
+    visual: {
+      kind: "window",
+      shot: {
+        src: "/products/splashy/sketch-app.webp",
+        alt: "A flowchart sketched in Splashy for Mac",
+        width: 1424,
+        height: 750,
+      },
+    },
+    detail: {
+      overview:
+        "A native whiteboard for flowcharts, architecture maps, and plans. Sketch freely with a pen or Apple Pencil, then snap it into clean shapes and connectors.",
+      features: [
+        {
+          title: "Pen and highlighter",
+          description: "Pressure-sensitive strokes, smoothed as you draw.",
+        },
+        {
+          title: "Shapes and connectors",
+          description: "Flowchart shapes that stay attached when moved.",
+        },
+        {
+          title: "Layers",
+          description: "Organize a board with layers and opacity.",
+        },
+        {
+          title: "Export anywhere",
+          description: "PNG, PDF, and SVG, on grid, lined, or dotted pages.",
+        },
+      ],
+      stack: [
+        { label: "App", items: ["Swift", "SwiftUI", "Canvas rendering"] },
+        { label: "Platforms", items: ["macOS", "iPadOS + Apple Pencil"] },
+      ],
+      gallery: [
+        {
+          src: "/products/splashy/sketch-app.webp",
+          alt: "Sketching over a flowchart in Splashy",
+          width: 1424,
+          height: 750,
+        },
+        {
+          src: "/products/splashy/ipad.webp",
+          alt: "Splashy for iPad",
+          width: 900,
+          height: 1200,
+        },
+        {
+          src: "/products/splashy/connectors-app.webp",
+          alt: "Shapes and connectors in Splashy",
+          width: 1424,
+          height: 750,
+        },
+      ],
+    },
+  },
+  {
+    slug: "cambium",
+    name: "Cambium",
+    tagline: "Identify it. Help it thrive.",
+    platforms: ["iOS", "Android"],
+    link: "https://www.getcambiumapp.com",
+    logo: "/product-logos/cambium.webp",
+    tint: "#e3eadf",
+    visual: {
+      kind: "phones",
+      shots: [
+        phone(
+          "/products/cambium/02-catch-problems-early.webp",
+          "Cambium catching a plant health problem",
+        ),
+        phone(
+          "/products/cambium/01-meet-your-plant.webp",
+          "Cambium identifying a Swiss cheese plant",
+        ),
+        phone(
+          "/products/cambium/03-know-what-to-do.webp",
+          "Cambium's care plan",
+        ),
+      ],
+    },
+    detail: {
+      overview:
+        "One photo gives you a likely match, a visible-health check, and a care plan. Cambium tracks recovery over time and keeps your Garden on the device, synced across iPhone and Android only if you sign in.",
+      features: [
+        {
+          title: "Identify",
+          description:
+            "Name a plant from a single photo, with honest confidence.",
+        },
+        {
+          title: "Diagnose",
+          description: "Spot visible health problems early.",
+        },
+        {
+          title: "Care plans",
+          description: "Reminders and recovery tracking that fit the plant.",
+        },
+        {
+          title: "Local-first Garden",
+          description: "Export anytime; sync only when you choose.",
+        },
+      ],
+      stack: [
+        { label: "iOS", items: ["Swift", "SwiftUI", "SwiftData"] },
+        { label: "Android", items: ["Kotlin", "Jetpack Compose", "Room"] },
+        {
+          label: "Services",
+          items: ["Cloudflare Workers", "Firebase", "RevenueCat"],
+        },
+      ],
+      gallery: [
+        phone(
+          "/products/cambium/01-meet-your-plant.webp",
+          "Cambium identifying a Swiss cheese plant",
+        ),
+        phone(
+          "/products/cambium/02-catch-problems-early.webp",
+          "Cambium catching a plant health problem",
+        ),
+        phone(
+          "/products/cambium/03-know-what-to-do.webp",
+          "Cambium's care plan",
+        ),
+        phone(
+          "/products/cambium/04-see-care-working.webp",
+          "Tracking a plant's recovery in Cambium",
+        ),
+      ],
+    },
+  },
+  {
     slug: "botttle",
     name: "Botttle",
-    category: "Client operations",
-    tagline: "The client portal you actually own.",
-    short:
-      "Manage projects, invoices, time tracking, and client collaboration in one self-hosted workspace.",
+    tagline: "A terminal workspace with room for agents.",
+    platforms: ["macOS"],
     link: "https://botttle.dev",
-    status: "Active Development",
-    overview:
-      "Botttle is a self-hosted client portal designed for freelancers and small studios who want to manage their entire business — projects, clients, and payments — in one place without relying on restrictive third-party SaaS platforms.",
-    features: [
-      {
-        title: "Project Management",
-        description:
-          "Track milestones, tasks, and progress with a client-facing interface.",
+    logo: "/product-logos/botttle.webp",
+    tint: "#f2e6d9",
+    visual: {
+      kind: "window",
+      native: true,
+      shot: {
+        src: "/products/botttle/workspace.webp",
+        alt: "Botttle running two coding agents side by side",
+        width: 1800,
+        height: 934,
       },
-      {
-        title: "Invoicing & Payments",
-        description:
-          "Professional PDF invoicing with built-in support for Lemon Squeezy and multiple currencies.",
-      },
-      {
-        title: "Time Tracking",
-        description:
-          "Integrated timer with billable flags and CSV reporting for administrative transparency.",
-      },
-      {
-        title: "Collaboration",
-        description:
-          "Project-scoped comments, file uploads, and a dedicated portal for clients to view their specific data.",
-      },
-      {
-        title: "Self-Hosted",
-        description: "Full data ownership with Docker deployment and PostgreSQL.",
-      },
-    ],
-    stack: [
-      { label: "Runtime", items: ["Bun", "Node.js"] },
-      {
-        label: "Frontend",
-        items: ["React (Vite)", "Tailwind CSS", "shadcn/ui", "TanStack Query"],
-      },
-      { label: "Backend", items: ["Fastify", "Prisma ORM", "PostgreSQL"] },
-      {
-        label: "Infrastructure",
-        items: ["Docker", "Redis (BullMQ)", "Resend"],
-      },
-    ],
-    caseStudy: {
-      challenge:
-        "Freelancers are often forced to choose between heavyweight agency tools or rigid, expensive billing apps that lock their data behind a subscription.",
-      solution:
-        "We built Botttle to bridge this gap. It provides a SaaS-like experience that is entirely self-hosted. We focused on a minimal, productivity-first UI that makes both the freelancer and the client feel like they are using a premium, custom-built system.",
-      impact:
-        "Freelancers gain professional credibility with a custom-branded portal and save thousands in subscription fees by owning their infrastructure.",
     },
-    accent: "blue",
-    logo: "/product-logos/botttle.svg",
+    detail: {
+      overview:
+        "A GPU-accelerated terminal for macOS, built around tabs, splits, and coding agents. Workspaces survive restarts, and a built-in browser pane lets an agent click and type while you watch.",
+      features: [
+        {
+          title: "Tabs and panes",
+          description: "Split to any depth; every tab keeps its own layout.",
+        },
+        {
+          title: "Persistent sessions",
+          description: "Shells and agents keep running when the window closes.",
+        },
+        {
+          title: "A browser for agents",
+          description: "Claude Code can drive a pane, and asks before it acts.",
+        },
+        {
+          title: "GPU rendering",
+          description: "The whole window drawn by GPUI, the engine behind Zed.",
+        },
+      ],
+      stack: [
+        { label: "Language", items: ["Rust"] },
+        { label: "UI", items: ["GPUI"] },
+        { label: "Platform", items: ["macOS", "WebKit", "MCP"] },
+      ],
+      gallery: [],
+    },
   },
   {
     slug: "cairnly",
     name: "Cairnly",
-    category: "CRM",
     tagline: "The CRM that respects your data, taste, and time.",
-    short:
-      "A self-hosted relationship CRM with timelines, scheduling, forms, automations, reports, and optional local or BYOK AI.",
+    platforms: ["Web", "Self-hosted"],
     link: "https://cairnly.app",
-    status: "Active Development",
-    overview:
-      "Cairnly is a self-hosted CRM built around the full relationship timeline: contacts, deals, notes, email, calendar events, lead forms, booking pages, reports, and automations in one workspace. AI can run locally, with a user-provided key, or be turned off entirely.",
-    features: [
-      {
-        title: "Relationship timelines",
-        description:
-          "Contacts, notes, emails, meetings, forms, bookings, and activity history stay attached to the person or company record.",
-      },
-      {
-        title: "Deals and reporting",
-        description:
-          "Pipeline views, CSV exports, and opinionated reports for revenue, conversion, activity, aging deals, and more.",
-      },
-      {
-        title: "Scheduling and forms",
-        description:
-          "Public booking pages, hosted lead forms, embeds, and webhook endpoints for external workflows.",
-      },
-      {
-        title: "Email and calendar",
-        description:
-          "Gmail OAuth, SMTP/IMAP, Google Calendar, CalDAV, templates, sequences, and timeline-linked communication.",
-      },
-      {
-        title: "AI on your terms",
-        description:
-          "Workspace-level AI modes for local models, bring-your-own provider keys, or fully disabled AI surfaces.",
-      },
-    ],
-    stack: [
-      { label: "App", items: ["Next.js", "React", "TypeScript", "Tailwind CSS"] },
-      { label: "Backend", items: ["tRPC", "Better Auth", "Drizzle ORM"] },
-      { label: "Data", items: ["PostgreSQL", "pg-boss"] },
-      { label: "Infrastructure", items: ["Docker Compose", "Caddy", "Astro"] },
-    ],
-    caseStudy: {
-      challenge:
-        "Most CRMs either hide useful relationship context behind tabs or push small teams into hosted platforms that own the workflow and the data.",
-      solution:
-        "Cairnly keeps the contact timeline as the center of the product and makes self-hosting a first-class path, while still supporting the automation, scheduling, email, calendar, and AI surfaces modern teams expect.",
-      impact:
-        "Teams get a capable CRM they can run on their own infrastructure, adapt to their process, and use without surrendering relationship data to a closed platform.",
-    },
-    accent: "emerald",
     logo: "/product-logos/cairnly.svg",
-  },
-  {
-    slug: "foliomint",
-    name: "Foliomint",
-    category: "Portfolio publishing",
-    tagline: "Your resume, turned into a portfolio you are proud to share.",
-    short:
-      "Turn your resume into a professional portfolio website instantly.",
-    link: "https://foliomint.site",
-    status: "Work in progress",
-    overview:
-      "FolioMint automates the process of creating a professional online presence. It takes a standard resume and transforms it into a polished, live portfolio website in minutes.",
-    features: [
-      {
-        title: "Resume-to-Site",
-        description:
-          "Instant generation of a personal site from a PDF or text resume.",
-      },
-      {
-        title: "Live Editor",
-        description:
-          "A guided wizard-style editor with a live preview of the site.",
-      },
-      {
-        title: "Custom Themes",
-        description:
-          "Readability-focused themes designed to showcase personality and skills.",
-      },
-      {
-        title: "Blog & Content",
-        description:
-          "Integrated blogging platform so builders can share their voice alongside their work.",
-      },
-      {
-        title: "Scalable Hosting",
-        description: "Built-in hosting and custom domain support.",
-      },
-    ],
-    stack: [
-      { label: "Framework", items: ["Next.js 14 (App Router)"] },
-      { label: "Language", items: ["TypeScript"] },
-      { label: "Styling", items: ["Tailwind CSS", "Framer Motion"] },
-      { label: "Database", items: ["Drizzle ORM", "SQLite / PostgreSQL"] },
-    ],
-    caseStudy: {
-      challenge:
-        "For most students and career-changers, building a personal portfolio is a side quest that takes weeks of fighting templates or learning complex web builders.",
-      solution:
-        "FolioMint solves the blank-page problem. By using the resume as the source of truth, we eliminate the friction of starting. The live-preview editor allows for rapid refinement, so users spend less time building and more time applying for opportunities.",
-      impact:
-        "Users go from a static PDF to a live, professional web presence in under five minutes, significantly improving their personal brand and job-market competitiveness.",
+    logoPadded: true,
+    tint: "#e5ece6",
+    visual: { kind: "mockup" },
+    detail: {
+      overview:
+        "A self-hosted CRM built around the relationship timeline: contacts, deals, email, calendar, booking pages, forms, and automations in one workspace. Install it in one command.",
+      features: [
+        {
+          title: "Relationship timelines",
+          description: "Every note, email, and meeting on the person.",
+        },
+        {
+          title: "Deals and reports",
+          description: "Pipelines and opinionated reports, exportable.",
+        },
+        {
+          title: "Booking and forms",
+          description: "Public booking pages, lead forms, and webhooks.",
+        },
+        {
+          title: "AI on your terms",
+          description: "Local models, your own key, or off.",
+        },
+      ],
+      stack: [
+        {
+          label: "App",
+          items: ["Next.js", "React", "TypeScript", "Tailwind CSS"],
+        },
+        { label: "Backend", items: ["tRPC", "Better Auth", "Drizzle ORM"] },
+        { label: "Data", items: ["PostgreSQL", "pg-boss"] },
+        { label: "Deploy", items: ["Docker Compose", "Caddy"] },
+      ],
+      gallery: [],
     },
-    accent: "emerald",
-    logo: "/product-logos/foliomint.svg",
-  },
-  {
-    slug: "openconduit",
-    name: "OpenConduit",
-    category: "WhatsApp CRM",
-    tagline: "The open-source, self-hostable WhatsApp CRM.",
-    short: "A self-hosted WhatsApp CRM built for solo operators and small teams.",
-    link: "https://openconduit.dev",
-    status: "Pre-release / Active Development",
-    overview:
-      "OpenConduit is a privacy-first CRM built specifically for businesses that use WhatsApp as their primary communication channel. It provides a professional interface for managing conversations and leads via the official WhatsApp Business API.",
-    features: [
-      {
-        title: "WhatsApp Integration",
-        description: "Connects via Meta Cloud API, 360dialog, or Twilio.",
-      },
-      {
-        title: "Lead Pipeline",
-        description:
-          "A Kanban-style pipeline to track contacts from New Lead to Converted.",
-      },
-      {
-        title: "Auto-Tagging",
-        description:
-          "Automatically tag contacts based on keywords in inbound messages.",
-      },
-      {
-        title: "24h Session Window",
-        description:
-          "Visual cues and enforcement for WhatsApp’s messaging policies.",
-      },
-      {
-        title: "Zero Telemetry",
-        description:
-          "Fully self-contained software — no customer data ever leaves your infrastructure.",
-      },
-    ],
-    stack: [
-      { label: "Backend", items: ["Node.js", "Fastify / Express", "Prisma"] },
-      { label: "Frontend", items: ["React", "Tailwind CSS"] },
-      {
-        label: "Infrastructure",
-        items: ["Docker Compose", "Caddy (Automatic TLS)", "Redis"],
-      },
-    ],
-    caseStudy: {
-      challenge:
-        "Small businesses in emerging markets rely heavily on WhatsApp but lack a central way to manage leads. Existing CRMs are either too expensive or compromise data privacy by routing messages through their own servers.",
-      solution:
-        "We developed OpenConduit as a solo-first, team-ready utility. By making it self-hostable and open-source, we give businesses full control over their most sensitive customer data while providing a high-end CRM experience.",
-      impact:
-        "Small businesses can now scale their WhatsApp operations with professional lead tracking and automated workflows without the risk of vendor lock-in or per-seat pricing.",
-    },
-    accent: "violet",
-    logo: "/product-logos/openconduit.svg",
-  },
-  {
-    slug: "queriously",
-    name: "Queriously",
-    category: "Research tooling",
-    tagline: "Research copilot and technical document reader.",
-    short:
-      "A PDF reader with research copilot capabilities for faster learning and document workflows.",
-    link: "https://queriously.app",
-    status: "Beta",
-    overview:
-      "Queriously is a local-first desktop application designed for deep engagement with technical literature. It combines a high-performance PDF reader with a sidecar AI service to help researchers, students, and engineers understand complex documents faster.",
-    features: [
-      {
-        title: "Marginalia Engine",
-        description:
-          "AI-generated notes, contradictions, and simplifications rendered directly in the margins of the PDF.",
-      },
-      {
-        title: "Research Sessions",
-        description:
-          "Named investigations that synthesize findings across multiple papers.",
-      },
-      {
-        title: "Grounded QA",
-        description:
-          "A RAG-based chat engine with source-cited responses and page-level accuracy.",
-      },
-      {
-        title: "Local-First Privacy",
-        description:
-          "All embeddings and AI processing (via Ollama) can run entirely offline.",
-      },
-      {
-        title: "Equations & Plots",
-        description:
-          "Extracts and interprets complex equations and data plots from papers.",
-      },
-    ],
-    stack: [
-      { label: "Shell", items: ["Tauri 2 (Rust)"] },
-      { label: "Frontend", items: ["React 18", "TypeScript", "Zustand"] },
-      {
-        label: "AI Backend",
-        items: ["Python 3.11 Sidecar (FastAPI)", "LiteLLM", "ChromaDB"],
-      },
-      { label: "PDF Engine", items: ["pdfjs-dist", "PyMuPDF"] },
-    ],
-    caseStudy: {
-      challenge:
-        "Traditional PDF readers are passive, and existing AI chat-with-PDF tools are disconnected from the reading experience, leading to context-switching fatigue.",
-      solution:
-        "Queriously was built to be a participant in the reading process. We moved the AI from a sidebar chat into the Marginalia — whispering insights in the margins exactly where the user is reading. Local-first architecture protects researchers’ intellectual property.",
-      impact:
-        "Researchers synthesize information across dozens of papers faster, with grounded AI assistance that reduces the cognitive load of reading dense technical literature.",
-    },
-    accent: "amber",
-    logo: "/product-logos/queriously.png",
   },
   {
     slug: "rezumate",
     name: "Rezumate",
-    category: "Resume tooling",
-    tagline: "AI-powered resume intelligence for smarter hiring.",
-    short:
-      "A resume intelligence tool for analyzing, comparing, and improving resumes against job descriptions.",
-    link: "https://resume.app",
-    status: "Work in progress",
-    overview:
-      "Rezumate is a web-based intelligence tool that helps recruiters and job seekers analyze, compare, and rank resumes against specific job descriptions using high-performance AI.",
-    features: [
-      {
-        title: "Intelligent Scoring",
-        description:
-          "Detailed analysis of a resume’s alignment with a job description, scored across multiple criteria.",
-      },
-      {
-        title: "Side-by-Side Comparison",
-        description:
-          "Compare two candidates directly against a single role to identify the best fit.",
-      },
-      {
-        title: "Bulk Ranking",
-        description:
-          "Upload and rank large pools of resumes to rapidly shortlist top candidates.",
-      },
-      {
-        title: "AI Chat Assistant",
-        description:
-          "Interactive chat for personalized suggestions on how to improve a resume.",
-      },
-      {
-        title: "High-Performance AI",
-        description:
-          "Powered by Groq for near-instant inference and analysis.",
-      },
-    ],
-    stack: [
-      { label: "Backend", items: ["Python", "FastAPI"] },
-      { label: "Frontend", items: ["Jinja2 Templates", "Tailwind CSS"] },
-      { label: "AI Engine", items: ["Groq (Llama 3)", "Pydantic"] },
-      { label: "Environment", items: ["uv (Fast Python Package Manager)"] },
-    ],
-    caseStudy: {
-      challenge:
-        "Traditional Applicant Tracking Systems are often black boxes that filter candidates on keyword matching — leading to missed talent and frustrated job seekers who don’t understand why they weren’t selected.",
-      solution:
-        "Rezumate provides a transparent, intelligent layer for resume screening. By using LLMs to understand the context of experience rather than keywords, we provide actionable feedback. We optimized for speed with Groq’s Llama 3 API, making analysis feel instantaneous.",
-      impact:
-        "Recruiters reduce screening time by over 70% through automated ranking, while job seekers gain a clear roadmap for aligning their experience with the roles they want.",
+    tagline: "Private resume optimization, on your iPhone.",
+    platforms: ["iOS"],
+    link: "https://www.rezumate.app",
+    logo: "/product-logos/rezumate.webp",
+    logoPadded: true,
+    tint: "#ebebe7",
+    visual: {
+      kind: "phones",
+      shots: [
+        phone(
+          "/products/rezumate/screen-2.webp",
+          "Rezumate matching a resume to a job",
+        ),
+        phone(
+          "/products/rezumate/screen-1.webp",
+          "Rezumate rewriting resume bullets",
+        ),
+        phone(
+          "/products/rezumate/screen-3.webp",
+          "Rezumate exporting an ATS-safe PDF",
+        ),
+      ],
     },
-    accent: "slate",
-    logo: "/product-logos/rezumate.png",
+    detail: {
+      overview:
+        "Upload a resume, paste a job description, and get an instant ATS match, stronger bullet points, and a clean PDF. Everything runs on the iPhone, so your career history never leaves it.",
+      features: [
+        {
+          title: "ATS matching",
+          description: "Keyword, structure, and formatting checks in seconds.",
+        },
+        {
+          title: "Stronger bullets",
+          description: "Rewrites grounded in what you actually did.",
+        },
+        {
+          title: "ATS-safe export",
+          description: "Single-column, selectable PDFs.",
+        },
+        {
+          title: "100% on-device",
+          description: "No account, no upload, no cloud.",
+        },
+      ],
+      stack: [
+        { label: "App", items: ["Swift", "SwiftUI", "PDFKit"] },
+        { label: "Website", items: ["Next.js"] },
+      ],
+      gallery: [
+        phone(
+          "/products/rezumate/screen-1.webp",
+          "Rezumate rewriting resume bullets",
+        ),
+        phone(
+          "/products/rezumate/screen-2.webp",
+          "Rezumate matching a resume to a job",
+        ),
+        phone(
+          "/products/rezumate/screen-3.webp",
+          "Rezumate exporting an ATS-safe PDF",
+        ),
+        phone(
+          "/products/rezumate/screen-4.webp",
+          "Rezumate's saved resume versions",
+        ),
+      ],
+    },
+  },
+
+  // More from the studio
+  {
+    slug: "queriously",
+    name: "Queriously",
+    tagline: "A PDF reader for people who interrogate papers.",
+    platforms: ["macOS"],
+    link: "https://queriously.app",
+    status: "Beta",
+    logo: "/product-logos/queriously.png",
+    logoPadded: true,
+    tint: "#f7e4e7",
+    visual: { kind: "mockup" },
+  },
+  {
+    slug: "steepr",
+    name: "Steepr",
+    tagline: "A calm tea timer.",
+    platforms: ["iOS", "watchOS"],
+    link: "https://steepr.launchdoor.studio",
+    logo: "/product-logos/steepr.webp",
+    tint: "#26432f",
+    onDark: true,
+    visual: {
+      kind: "cover",
+      shot: {
+        src: "/products/steepr/hero.webp",
+        alt: "A cup of tea in dappled light",
+        width: 1400,
+        height: 600,
+      },
+      overlay: {
+        src: "/products/steepr/timer.webp",
+        alt: "Steepr's brew timer",
+        width: 540,
+        height: 1057,
+      },
+    },
+  },
+  {
+    slug: "lofikofi",
+    name: "Lofikofi",
+    tagline: "A cozy room to work in.",
+    platforms: ["macOS"],
+    link: "https://lofikofi.space",
+    logo: "/product-logos/lofikofi.webp",
+    tint: "#211b17",
+    onDark: true,
+    visual: {
+      kind: "window",
+      dark: true,
+      shot: {
+        src: "/products/lofikofi/app.webp",
+        alt: "Lofikofi's ambient sound mixer",
+        width: 600,
+        height: 420,
+      },
+    },
+  },
+  {
+    slug: "yard",
+    name: "Yard",
+    tagline: "Screenshots, without the clutter.",
+    platforms: ["macOS"],
+    link: "https://tryyard.app",
+    logo: "/product-logos/yard.webp",
+    tint: "#2d4a63",
+    onDark: true,
+    visual: {
+      kind: "cover",
+      shot: {
+        src: "/products/yard/capture.webp",
+        alt: "Annotating a screenshot in Yard",
+        width: 1200,
+        height: 750,
+      },
+    },
+  },
+  {
+    slug: "tidy",
+    name: "Tidy",
+    tagline: "As minimal as pen and paper.",
+    platforms: ["macOS", "Linux"],
+    link: "https://tidy.maskedsyntax.com",
+    logo: "/product-logos/tidy.webp",
+    tint: "#e9e5df",
+    visual: {
+      kind: "cover",
+      shot: {
+        src: "/products/tidy/hero.webp",
+        alt: "The Tidy app icon",
+        width: 900,
+        height: 900,
+      },
+    },
+  },
+  {
+    slug: "cappyscout",
+    name: "CappyScout",
+    tagline: "Finds the conversations worth joining.",
+    platforms: ["Web"],
+    link: "https://cappyscout.app",
+    logo: "/product-logos/cappyscout.webp",
+    tint: "#f7e7cf",
+    visual: {
+      kind: "art",
+      shot: {
+        src: "/products/cappyscout/mascot.webp",
+        alt: "CappyScout's capybara mascot",
+        width: 512,
+        height: 512,
+      },
+    },
+  },
+  {
+    slug: "rise-and-rattle",
+    name: "Rise & Rattle",
+    tagline: "Party games for one phone.",
+    platforms: ["iOS"],
+    link: "https://riseandrattle.maskedsyntax.com",
+    logo: "/product-logos/rise-and-rattle.webp",
+    logoPadded: true,
+    tint: "#fdf0bf",
+    visual: {
+      kind: "art",
+      shot: {
+        src: "/product-logos/rise-and-rattle.webp",
+        alt: "The Rise & Rattle logo",
+        width: 320,
+        height: 271,
+      },
+    },
+  },
+  {
+    slug: "thelinks-page",
+    name: "thelinks.page",
+    tagline: "Link-in-bio and a URL toolkit. The next Trelay.",
+    platforms: ["Web"],
+    link: "https://thelinks.page",
+    status: "Coming soon",
+    logo: "",
+    tint: "#e8eefc",
+    visual: { kind: "wordmark" },
   },
 ];
+
+export const featuredProducts = products.filter((p) => p.detail);
+export const moreProducts = products.filter((p) => !p.detail);
 
 export const productsBySlug: Record<string, Product> = Object.fromEntries(
   products.map((p) => [p.slug, p]),

@@ -67,10 +67,7 @@ const config: Config = {
           "clamp(1.3rem, 2.4vw, 2.25rem)",
           { lineHeight: "1.15", letterSpacing: "-0.025em" },
         ],
-        "eyebrow": [
-          "0.75rem",
-          { lineHeight: "1", letterSpacing: "0.14em" },
-        ],
+        eyebrow: ["0.75rem", { lineHeight: "1", letterSpacing: "0.14em" }],
       },
       boxShadow: {
         card: "0 1px 0 0 rgba(17, 24, 39, 0.04), 0 1px 2px 0 rgba(17, 24, 39, 0.04)",

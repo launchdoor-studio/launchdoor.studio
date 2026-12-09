@@ -8,6 +8,7 @@ import {
 import { siteConfig } from "@/lib/site";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { FloatingCTA } from "@/components/layout/floating-cta";
 import "./globals.css";
 
 const sans = Bricolage_Grotesque({
@@ -90,13 +91,11 @@ export default function RootLayout({
       lang="en"
       className={`${sans.variable} ${mono.variable} ${display.variable} ${fraunces.variable}`}
     >
-      <body
-        className="min-h-screen flex flex-col"
-        suppressHydrationWarning
-      >
+      <body className="min-h-screen flex flex-col" suppressHydrationWarning>
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <FloatingCTA />
       </body>
     </html>
   );
