@@ -110,7 +110,58 @@ export function MoreGrid({ products }: { products: Product[] }) {
   );
 }
 
+/**
+ * Every secondary product gets the same treatment: its app icon, large, on
+ * its own colour, with a line saying what it does. Real screenshots are
+ * reserved for the featured products, which all have them.
+ */
 function MoreTile({ product }: { product: Product }) {
+  const live = product.siteLive !== false;
+  const inner = (
+    <>
+      <div
+        className="relative isolate flex aspect-[5/4] items-center justify-center overflow-hidden rounded-[22px] sm:rounded-[26px] ring-1 ring-black/[0.04]"
+        style={{ backgroundColor: product.tint }}
+      >
+        <ProductMark
+          product={product}
+          size={112}
+          fluid
+          className={cn(
+            "h-[38%] w-auto aspect-square shadow-[0_24px_48px_-20px_rgba(15,23,42,0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.04]",
+            // A full app icon carries its own shape; no white card behind it.
+            product.logo && !product.logoPadded && "bg-transparent",
+            // Keep a dark icon visible on a dark tile.
+            isDark(product.tint) && "ring-white/15",
+          )}
+        />
+        {product.status ? (
+          <span className="absolute left-3 top-3 sm:left-4 sm:top-4 z-10 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-ink shadow-sm">
+            {product.status}
+          </span>
+        ) : null}
+        {live ? (
+          <span className="absolute right-3 top-3 sm:right-4 sm:top-4 z-10 opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
+            <ArrowBadge />
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-3.5 flex items-baseline justify-between gap-3">
+        <span className="text-[15px] sm:text-[16px] font-medium tracking-tight text-ink truncate transition-colors group-hover:text-brand">
+          {product.name}
+        </span>
+        <span className="hidden sm:inline shrink-0 text-[12px] text-ink-subtle">
+          {product.platforms.join(" · ")}
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] sm:text-[13.5px] leading-snug text-ink-muted">
+        {product.tagline}
+      </p>
+    </>
+  );
+
+  // Not linked until the product's site is up, so nobody hits a dead page.
+  if (!live) return <div>{inner}</div>;
   return (
     <a
       href={product.link}
@@ -118,32 +169,7 @@ function MoreTile({ product }: { product: Product }) {
       rel="noreferrer noopener"
       className="group block"
     >
-      <div
-        className="relative isolate aspect-square overflow-hidden rounded-[22px] sm:rounded-[26px] ring-1 ring-black/[0.04]"
-        style={{ backgroundColor: product.tint }}
-      >
-        <ProductVisual
-          product={product}
-          sizes="(min-width: 1024px) 25vw, 50vw"
-        />
-        {product.status ? (
-          <span className="absolute left-3 top-3 sm:left-4 sm:top-4 z-10 rounded-full bg-white/90 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-ink shadow-sm">
-            {product.status}
-          </span>
-        ) : null}
-        <span className="absolute right-3 top-3 sm:right-4 sm:top-4 z-10 opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-          <ArrowBadge />
-        </span>
-      </div>
-      <div className="mt-3 flex items-center gap-2.5 min-w-0">
-        <ProductMark product={product} size={26} />
-        <span className="text-[14.5px] sm:text-[15px] font-medium tracking-tight text-ink truncate group-hover:text-brand transition-colors">
-          {product.name}
-        </span>
-        <span className="ml-auto hidden sm:inline shrink-0 text-[12px] text-ink-subtle">
-          {product.platforms.join(" · ")}
-        </span>
-      </div>
+      {inner}
     </a>
   );
 }
@@ -158,4 +184,13 @@ function ArrowBadge() {
       />
     </span>
   );
+}
+
+/** Whether a hex colour is dark enough to need light edges on top of it. */
+function isDark(hex: string) {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90;
 }

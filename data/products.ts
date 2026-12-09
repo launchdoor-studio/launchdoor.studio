@@ -44,6 +44,8 @@ export type Product = {
   tint: string;
   /** Whether text on the tint should be light. */
   onDark?: boolean;
+  /** False while `link` isn't live yet; the product is then shown unlinked. */
+  siteLive?: boolean;
   visual: ProductVisual;
   /** Present only for the lead products, which get a /work/[slug] page. */
   detail?: {
@@ -438,8 +440,7 @@ export const products: Product[] = [
     platforms: ["macOS"],
     link: "https://queriously.app",
     status: "Beta",
-    logo: "/product-logos/queriously.png",
-    logoPadded: true,
+    logo: "/product-logos/queriously.webp",
     tint: "#f7e4e7",
     visual: { kind: "mockup" },
   },
@@ -531,6 +532,7 @@ export const products: Product[] = [
     tagline: "Finds the conversations worth joining.",
     platforms: ["Web"],
     link: "https://cappyscout.app",
+    siteLive: false,
     logo: "/product-logos/cappyscout.webp",
     tint: "#f7e7cf",
     visual: {
@@ -568,6 +570,7 @@ export const products: Product[] = [
     tagline: "Link-in-bio and a URL toolkit. The next Trelay.",
     platforms: ["Web"],
     link: "https://thelinks.page",
+    siteLive: false,
     status: "Coming soon",
     logo: "",
     tint: "#e8eefc",

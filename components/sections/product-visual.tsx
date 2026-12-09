@@ -219,10 +219,14 @@ function Wordmark({ name }: { name: string }) {
 export function ProductMark({
   product,
   size = 44,
+  fluid,
   className,
 }: {
   product: Product;
+  /** Pixel size; with `fluid`, only used for image resolution and lettering. */
   size?: number;
+  /** Let `className` set the size, so the mark can scale with its container. */
+  fluid?: boolean;
   className?: string;
 }) {
   return (
@@ -231,7 +235,7 @@ export function ProductMark({
         "shrink-0 rounded-[22%] bg-surface-raised ring-1 ring-black/10 overflow-hidden flex items-center justify-center",
         className,
       )}
-      style={{ width: size, height: size }}
+      style={fluid ? undefined : { width: size, height: size }}
       aria-hidden
     >
       {product.logo ? (

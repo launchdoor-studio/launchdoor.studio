@@ -37,8 +37,8 @@ export default function WorkPage() {
         <Container>
           <div className="flex items-baseline justify-between gap-4 mb-7 md:mb-10">
             <h2 className="text-display-md">More from the studio</h2>
-            <span className="font-mono text-[13px] text-ink-subtle">
-              {String(moreProducts.length).padStart(2, "0")}
+            <span className="text-[14px] text-ink-subtle">
+              {moreProducts.length} products
             </span>
           </div>
           <MoreGrid products={moreProducts} />
